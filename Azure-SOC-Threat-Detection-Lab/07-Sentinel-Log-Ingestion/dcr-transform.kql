@@ -1,0 +1,3 @@
+source
+| extend TimeGenerated = coalesce(todatetime(timestamp), now())
+| project TimeGenerated, Event = pack_all()

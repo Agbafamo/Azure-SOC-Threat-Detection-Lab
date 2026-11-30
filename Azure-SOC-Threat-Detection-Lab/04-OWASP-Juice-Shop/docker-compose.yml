@@ -1,0 +1,6 @@
+services:
+  juice-shop:
+    image: bkimminich/juice-shop:latest
+    ports:
+      - "${JUICE_SHOP_BIND_IP:?Set private VM IP}:3000:3000"
+    restart: unless-stopped

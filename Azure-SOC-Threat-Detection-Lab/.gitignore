@@ -1,0 +1,11 @@
+*.pem
+*.key
+*.pfx
+.env
+.env.*
+*.pcap
+*.pcapng
+*.log
+*.tfstate*
+secrets/
+__pycache__/

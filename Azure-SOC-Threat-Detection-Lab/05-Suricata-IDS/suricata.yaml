@@ -1,0 +1,18 @@
+# Merge these settings into the installed configuration; do not replace it.
+vars:
+  address-groups:
+    HOME_NET: "[10.10.1.0/24]"
+    EXTERNAL_NET: "any"
+af-packet:
+  - interface: vxlan0
+outputs:
+  - eve-log:
+      enabled: yes
+      filetype: regular
+      filename: eve.json
+      types:
+        - alert
+        - flow
+        - http
+        - dns
+        - stats

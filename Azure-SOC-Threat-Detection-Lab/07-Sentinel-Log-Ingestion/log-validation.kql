@@ -1,0 +1,4 @@
+suricata_CL
+| where TimeGenerated > ago(1h)
+| project TimeGenerated, EventType=tostring(Event.event_type), SrcIP=tostring(Event.src_ip), DestIP=tostring(Event.dest_ip), Signature=tostring(Event.alert.signature)
+| order by TimeGenerated desc
