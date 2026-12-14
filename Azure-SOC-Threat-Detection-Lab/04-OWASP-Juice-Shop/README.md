@@ -4,7 +4,9 @@
 
 On the application Ubuntu VM, install Docker Engine using the official Ubuntu installation guide. Confirm `docker --version` and `docker compose version`.
 
-Create the `docker-compose.yml` file with the OWASP Juice Shop image, container configuration and port mapping configured through the `JUICE_SHOP_BIND_IP` environment variable. Set this variable to the application's private IP address (`10.0.1.4`). 
+Create the `docker-compose.yml` file with the OWASP Juice Shop image, container configuration and port mapping configured through the `JUICE_SHOP_BIND_IP` environment variable. Set this variable to the application's private IP address (`10.0.1.4`).
+
+Validate the configuration using docker compose config, then deploy the application using docker compose up -d.
 
 The implementation used the `bkimminich/juice-shop:latest` image tag. Record the image version or digest when reproducibility is required.
 
