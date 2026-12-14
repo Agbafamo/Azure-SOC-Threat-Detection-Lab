@@ -42,22 +42,22 @@ Microsoft Security Copilot is excluded from this implementation.
 | Virtual Network | 1 | Network isolation and connectivity |
 | Subnets | 2 | Application and monitoring workload separation |
 | Network Security Groups | 2 | Network traffic filtering |
-| Ubuntu Virtual Machines | 2 | Host Juice Shop and Suricata IDS |
-| Network Interfaces | 2 | Virtual machine connectivity |
-| Managed OS Disks | 2 | Operating system and application storage |
+| Ubuntu Virtual Machines | 3 | Host Juice Shop, Suricata IDS and security testing tools |
+| Network Interfaces | 3 | Virtual machine connectivity |
+| Managed OS Disks | 3 | Operating system and application storage |
 | Azure Virtual Network TAP | 1 | Network traffic mirroring |
 | Log Analytics Workspace | 1 | Centralised security log storage |
-| Microsoft Sentinel | 1 enabled workspace | SIEM and SOAR capabilities |
+| Microsoft Sentinel | 1 enabled workspace | SIEM and security operations |
 | Azure Monitor Agent | 1 | Security telemetry collection |
 | Data Collection Rule | 1 | Log collection and transformation |
 | DCR Association | 1 | Associate the DCR with the Suricata VM |
 | Custom Log Table | 1 | Suricata security event storage |
-| Azure Logic Apps | As required | Automated incident response |
-| Microsoft Sentinel Workbook | 1 | Security monitoring and visualisation |
+| Azure Logic Apps | As required | Planned automated incident response |
+| Microsoft Sentinel Workbook | 1 | Planned security monitoring and visualisation |
 
 ## 4. Virtual Machine Requirements
 
-The architecture consists of two Ubuntu virtual machines deployed within the same Azure virtual network but in separate subnets.
+The lab uses three Ubuntu virtual machines deployed within the same Azure virtual network. The Juice Shop application and monitoring workloads operate in separate subnets, while the security testing VM is deployed in the monitoring subnet.
 
 ### 4.1 OWASP Juice Shop Virtual Machine
 
@@ -65,12 +65,10 @@ The application virtual machine hosts the intentionally vulnerable OWASP Juice S
 
 | Configuration | Specification |
 |---|---|
-| Virtual Machine Name | vm-juiceshop |
-| Operating System | Ubuntu Server |
+| Virtual Machine Name | vm-juice-shop |
+| Operating System | Ubuntu Server 22.04 |
 | Private IP Address | 10.0.1.4 |
-| Recommended vCPU | 2 |
-| Recommended Memory | 4 GB |
-| Recommended OS Disk | 32 GB |
+| VM Size | Standard_D2s_v3 |
 | Application Port | TCP 3000 |
 | Authentication | SSH Key |
 | Software | Docker Engine and OWASP Juice Shop |
@@ -82,35 +80,51 @@ The monitoring virtual machine hosts Suricata IDS and receives mirrored network 
 
 | Configuration | Specification |
 |---|---|
-| Virtual Machine Name | vm-suricata |
-| Operating System | Ubuntu Server |
+| Virtual Machine Name | vm-suricata-ids |
+| Operating System | Ubuntu Server 22.04 |
 | Private IP Address | 10.0.2.4 |
-| Recommended vCPU | 2 |
-| Recommended Memory | 8 GB |
-| Recommended OS Disk | 64 GB |
+| VM Size | Standard_D2s_v3 |
 | VXLAN Port | UDP 4789 |
 | Authentication | SSH Key |
 | Software | Suricata IDS and Azure Monitor Agent |
 | Network Role | VTAP traffic destination |
 
-The recommended compute and storage specifications are proposed for a small-scale lab. The actual VM sizes, Ubuntu versions and Azure region must be validated before deployment.
+### 4.3 Security Testing Virtual Machine
+
+The security testing virtual machine provides an isolated environment for conducting authorised network reconnaissance, web application testing and controlled security simulations against the Juice Shop application.
+
+| Configuration | Specification |
+|---|---|
+| Virtual Machine Name | vm-soc-scanner |
+| Operating System | Ubuntu Server 22.04 |
+| Private IP Address | 10.0.2.5 |
+| VM Size | Standard_D2s_v3 |
+| Authentication | SSH Key |
+| Software | Nmap, OWASP ZAP and cURL |
+| Network Role | Authorised security testing workstation |
+
+The virtual machines use the actual configurations established during implementation. Resource sizes and operating system details should be treated as implementation-specific rather than universal deployment requirements.
 
 ## 5. Network Requirements
 
-Both virtual machines must be deployed within the same virtual network using separate subnets.
+The three virtual machines are deployed within the same virtual network using separate application and monitoring subnets. The Juice Shop application operates in the application subnet, while the Suricata monitoring server and security testing workstation operate in the monitoring subnet.
 
 ### Network Configuration
 
 | Component | Configuration |
 |---|---|
 | Virtual Network | vnet-soc-lab |
+| Address Space | 10.0.0.0/16 |
 | Application Subnet | snet-application |
+| Application Subnet Range | 10.0.1.0/24 |
 | Monitoring Subnet | snet-monitoring |
+| Monitoring Subnet Range | 10.0.2.0/24 |
 | Juice Shop Private IP | 10.0.1.4 |
 | Suricata Private IP | 10.0.2.4 |
+| Scanner Private IP | 10.0.2.5 |
 | Application Port | TCP 3000 |
 | VXLAN Port | UDP 4789 |
-| Physical Network Interface | eth0 |
+| Physical Network Interface | Source VM network interface (verify during deployment) |
 | VXLAN Interface | vxlan0 |
 | VXLAN Network Identifier | 27 |
 
@@ -153,7 +167,7 @@ The following requirements must be satisfied:
 | Encapsulation Protocol | VXLAN |
 | Destination Port | UDP 4789 |
 | VXLAN Network Identifier | 27 |
-| Physical Interface | eth0 |
+| Physical Network Interface | Source VM network interface (verify during deployment) |
 | VXLAN Interface | vxlan0 |
 | Persistence Method | systemd service |
 | Service File | /etc/systemd/system/vxlan0.service |
@@ -194,8 +208,8 @@ Azure Virtual Network TAP availability and compatibility must also be confirmed 
 | Tool | Purpose |
 |---|---|
 | Nmap | Network reconnaissance and port scanning |
-| OWASP ZAP | Web application vulnerability testing |
-| Wireshark | Network packet analysis |
+| OWASP ZAP | Web application testing and crawling |
+| cURL | HTTP requests and application testing |
 | Web Browser | Application access and testing |
 | SSH Client | Remote virtual machine administration |
 
@@ -213,9 +227,9 @@ Software versions should be documented during implementation to ensure reproduci
 
 ## 8. Microsoft Sentinel Requirements
 
-Microsoft Sentinel will provide centralised security monitoring, threat detection, incident investigation, threat hunting and security automation.
+Microsoft Sentinel provides centralised security monitoring, threat detection, incident investigation, threat hunting and security analytics. Security automation and response workflows are planned extensions and are not part of the implemented lab configuration.
 
-The following components are required:
+The following components are required for the implemented security monitoring and log ingestion pipeline:
 
 - Log Analytics Workspace.
 - Microsoft Sentinel enabled on the workspace.
@@ -235,23 +249,29 @@ The following components are required:
 |---|---|
 | Log Source | Suricata IDS |
 | Primary Log File | /var/log/suricata/eve.json |
-| Filtered Alert File | suricata-alerts.json |
 | Log Format | Newline-delimited JSON |
 | Collection Agent | Azure Monitor Agent |
 | Collection Method | Data Collection Rule |
-| Proposed Custom Table | suricata_CL |
+| Custom Table | suricata_CL |
 | Table Plan | Analytics |
 | Destination | Log Analytics Workspace |
 | SIEM Platform | Microsoft Sentinel |
 | Query Language | KQL |
 
-The Data Collection Rule must be configured to process Suricata JSON records and transform the collected events into a schema compatible with the destination custom table.
+The Data Collection Rule collects Suricata EVE JSON records and routes the telemetry to the custom Log Analytics table.
 
-Flow and HTTP telemetry should be collected where required for detection engineering and threat hunting.
+The custom table uses the following schema:
+
+| Column | Data Type |
+|---|---|
+| TimeGenerated | datetime |
+| RawData | string |
+
+The RawData column stores the original JSON event content, which can be parsed and analysed using Kusto Query Language (KQL).
+
+Flow and HTTP telemetry are collected alongside detection alerts to support detection engineering, network activity analysis and threat hunting.
 
 Alert-only telemetry may not provide sufficient visibility into all network connections, HTTP requests or authentication outcomes.
-
-If both EVE JSON and filtered alert logs are collected, duplicate event ingestion must be prevented.
 
 ## 9. Administrative Roles and Permissions
 
@@ -400,8 +420,9 @@ The following security measures must be implemented throughout the project:
 
 ### Implementation Readiness
 
-- [ ] Ubuntu operating system selected.
-- [ ] Required software identified.
+- [ ] Ubuntu operating system selected for all three virtual machines.
+- [ ] Required software identified for the application, monitoring and testing environments.
+- [ ] Security testing workstation requirements defined.
 - [ ] VXLAN configuration requirements confirmed.
 - [ ] Microsoft Sentinel requirements confirmed.
 - [ ] Azure Monitor Agent requirements confirmed.
@@ -412,10 +433,10 @@ The following security measures must be implemented throughout the project:
 
 ## 15. Implementation Validation
 
-The following checks will be performed during the subsequent implementation phases:
+The following checks form part of the project's implementation validation activities. Their actual results and supporting evidence are documented within the corresponding implementation folders.
 
 - Verify OWASP Juice Shop accessibility on TCP port 3000.
-- Verify mirrored VXLAN traffic on the Suricata physical interface.
+- Verify VXLAN traffic delivery to the Suricata VM.
 - Verify decapsulated network traffic on vxlan0.
 - Confirm VXLAN interface persistence after reboot.
 - Verify Suricata service operation.
@@ -425,9 +446,6 @@ The following checks will be performed during the subsequent implementation phas
 - Confirm security log ingestion into Microsoft Sentinel.
 - Validate security detections and incident generation.
 
-Actual implementation results and supporting evidence will be documented within the corresponding implementation folders.
 
-
----
 
 [Return to Project Overview](../README.md)
