@@ -101,5 +101,4 @@ Controlled suspicious-looking HTTP requests were successfully observed by Surica
 - HTTP 200 responses do not establish application vulnerability.
 - Absence of alerts does not establish that the application is secure.
 - The tests did not establish detection coverage for every suspicious HTTP pattern.
-- Formal comparison with SOC-008 remains pending because the referenced rule file is currently inaccessible (404).
 - Sentinel incident verification remains pending.
