@@ -74,7 +74,7 @@ All three requests returned HTTP 200.
 - HTTP events ingested: 3
 - Events matched the corresponding Suricata telemetry.
 - Alert-only query: No results found.
-- Incident verification: Pending confirmation.
+- Incident verification: No Sentinel incident was created.
 
 **Detection rule review:**
 
@@ -101,4 +101,4 @@ Controlled suspicious-looking HTTP requests were successfully observed by Surica
 - HTTP 200 responses do not establish application vulnerability.
 - Absence of alerts does not establish that the application is secure.
 - The tests did not establish detection coverage for every suspicious HTTP pattern.
-- Sentinel incident verification remains pending.
+
