@@ -7,4 +7,8 @@
 5. Recommend proportionate containment only when justified; preserve evidence. Obtain approval for changes, validate impact and record rollback.
 6. Close the incident with classification, reasoning and lessons learned.
 
-Use [incident report template](incident-report-template.md). Actual incident results remain pending.
+## References
+
+- [Incident report template](incident-report-template.md)
+- [Completed incident investigation](investigation-reports/incident-001-suricata-alert-investigation.md)
+- [Incident triage](incident-triage.md)
