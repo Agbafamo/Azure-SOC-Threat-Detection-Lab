@@ -9,4 +9,17 @@ On the sensor: `sudo apt update && sudo apt install -y suricata jq tcpdump`. Rec
 Validate configuration: `sudo suricata -T -c /etc/suricata/suricata.yaml`. Restart the service after successful validation. Check `sudo systemctl status suricata` and `sudo journalctl -u suricata -n 50`.
 
 ## Evidence
-Inspect `sudo tail -n 30 /var/log/suricata/eve.json | jq -c 'select(.event_type=="alert")'`. Verify traffic/flow events even when no alert fires. Record rule version, signature IDs, capture interface and actual observed results.
+Inspect `sudo tail -n 30 /var/log/suricata/eve.json | jq -c 'select(.event_type=="alert")'`.
+
+Verify HTTP and flow events using `sudo tail -n 30 /var/log/suricata/eve.json | jq -c 'select(.event_type=="http" or .event_type=="flow")'`, even when no alert fires.
+
+Record rule version, signature IDs, capture interface and actual observed results.
+
+**Implementation results:**
+- Suricata version: 6.0.4.
+- Rule source: Emerging Threats; 53,540 enabled rules.
+- Capture interface: `vxlan0`.
+- HOME_NET: `10.0.1.0/24`.
+- Custom HTTP detection successfully generated an alert using signature ID `1000001`.
+- HTTP traffic inspection and flow logging were verified in EVE JSON.
+- Suricata service confirmed active after configuration validation.
